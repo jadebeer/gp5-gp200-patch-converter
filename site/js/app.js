@@ -57,6 +57,7 @@ function render() {
     ...live.filter((r) => r.lost.length).map((r) => [`${describe(source.device, r.id).name}: ${r.lost.join(', ')}`, `${describe(patch.device, patch.blocks[r.to].id).name} on the ${T.name} has no such control.`])];
 
   $('result').replaceChildren(...[
+    el('p', { className: 'restart' }, el('button', { type: 'button', className: 'btn main', id: 'restart', onclick: startOver }, 'Start over')),
     el('p', { className: 'verdict' }, `“${source.name || 'Untitled'}” from the ${S.name}: ${kept} of ${live.length} active effects made it to the ${T.name}.`),
     el('ul', { className: 'tally' }, Object.keys(STATUS).filter(count).map((s) => el('li', { title: MEANING[s] }, statusTag(s, `${count(s)} ${STATUS[s].toLowerCase()}: ${MEANING[s]}`)))),
     saveBar(patch, T),
@@ -84,7 +85,6 @@ function saveBar(patch, T) {
     el('label', {}, `Patch name (up to ${T.codec.NAME_MAX})`, el('input', { type: 'text', maxLength: T.codec.NAME_MAX, value: patch.name, spellcheck: false, oninput: (e) => { patch.name = e.target.value.replace(/[^\x20-\x7e]/g, ''); } })),
     num('Volume', 'volume', 0, 100), num('BPM', 'bpm', ...T.bpm),
     el('button', { type: 'button', className: 'btn', id: 'undo', hidden: !state.edited.size, onclick: () => load(state.result.source) }, 'Undo my changes'),
-    el('button', { type: 'button', className: 'btn', id: 'restart', onclick: startOver }, 'Start over'),
     el('button', { type: 'button', className: 'btn main', onclick: download }, `Download for ${T.name}`));
 }
 const clamp = (v, min, max, old) => (v === '' || !Number.isFinite(Number(v)) ? old : Math.max(min, Math.min(max, Math.round(Number(v)))));
