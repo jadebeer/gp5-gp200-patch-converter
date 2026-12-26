@@ -13,23 +13,35 @@ const STATUS = { exact: 'Exact', adjusted: 'Adjusted', swapped: 'Swapped', lost:
 const MEANING = { exact: 'same model and settings', adjusted: 'same model, a setting changed', swapped: 'closest available model', lost: 'nothing suitable' };
 const statusTag = (s, text) => el('span', { className: `st ${s}` }, text ?? STATUS[s]);
 
-let state = null; // { result, edited:Set, open:Set }
+let state = null; // { result, edited:Set, open:Set, saved: the patch as loaded or last downloaded }
 
 function load(patch) {
   state = { result: convert(patch), edited: new Set(), open: new Set() };
+  state.saved = JSON.stringify(state.result.patch);
   document.body.classList.add('loaded');
   $('error').hidden = true;
   $('result').hidden = false;
   render();
+}
+function clear() {
+  state = null;
+  $('result').hidden = true;
+  $('result').replaceChildren();
+  $('error').hidden = true;
+  document.body.classList.remove('loaded');
+}
+function startOver() {
+  if (JSON.stringify(state.result.patch) !== state.saved && !confirm('Start over? Your changes to this patch haven’t been downloaded and will be lost.')) return;
+  clear();
+  scrollTo(0, 0);
+  $('file').focus();
 }
 async function openFile(file) {
   try {
     if (file.size > 100000) throw new Error('This file is too large to be a patch.');
     load(read(new Uint8Array(await file.arrayBuffer())));
   } catch (e) {
-    state = null;
-    $('result').hidden = true;
-    document.body.classList.remove('loaded');
+    clear();
     $('error').textContent = `${file.name}: ${e.message}`;
     $('error').hidden = false;
   }
@@ -72,6 +84,7 @@ function saveBar(patch, T) {
     el('label', {}, `Patch name (up to ${T.codec.NAME_MAX})`, el('input', { type: 'text', maxLength: T.codec.NAME_MAX, value: patch.name, spellcheck: false, oninput: (e) => { patch.name = e.target.value.replace(/[^\x20-\x7e]/g, ''); } })),
     num('Volume', 'volume', 0, 100), num('BPM', 'bpm', ...T.bpm),
     el('button', { type: 'button', className: 'btn', id: 'undo', hidden: !state.edited.size, onclick: () => load(state.result.source) }, 'Undo my changes'),
+    el('button', { type: 'button', className: 'btn', id: 'restart', onclick: startOver }, 'Start over'),
     el('button', { type: 'button', className: 'btn main', onclick: download }, `Download for ${T.name}`));
 }
 const clamp = (v, min, max, old) => (v === '' || !Number.isFinite(Number(v)) ? old : Math.max(min, Math.min(max, Math.round(Number(v)))));
@@ -139,6 +152,7 @@ function download() {
   const a = el('a', { href: url, download: `${patch.name.trim().replace(/[\\/:*?"<>|]/g, '-') || 'Converted'} (${PEDALS[patch.device].name}).prst` });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
+  state.saved = JSON.stringify(patch);
 }
 
 function examplePatch() {
