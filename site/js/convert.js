@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Johannes de Beer
 // SPDX-License-Identifier: GPL-3.0-only
 // Conversion engine. Pure functions: patch in, new patch plus a full account of what happened out.
+import { fitCurve } from './eq.js';
 import { GP5, GP200 } from '../data/catalog.js';
 import { TO_GP5, TO_GP200, NOT_SAME, SLOT_FALLBACK_GP5, CAB_FOR_AMP } from '../data/substitutions.js';
 import * as gp5 from './gp5.js';
@@ -75,16 +76,12 @@ export function convertParams(from, fromId, params, to, toId, bpm) {
   const out = defaults(to, toId), changes = [], lost = [], extras = [], used = new Set(), filled = new Set();
   const bandsS = src.filter((p) => hz(p.n)), bandsD = dst.filter((p) => hz(p.n));
   if (fromId !== toId && bandsS.length > 2 && bandsD.length > 2) {
-    for (const q of bandsD) {
-      const f = Math.log(hz(q.n)), hiAt = bandsS.findIndex((p) => Math.log(hz(p.n)) >= f);
-      const hi = bandsS[hiAt < 0 ? bandsS.length - 1 : hiAt], lo = bandsS[Math.max(0, (hiAt < 0 ? bandsS.length : hiAt) - 1)];
-      const t = hi === lo ? 0 : (f - Math.log(hz(lo.n))) / (Math.log(hz(hi.n)) - Math.log(hz(lo.n)));
-      const v = params[lo.i] * (1 - t) + params[hi.i] * t;
-      out[q.i] = Math.max(q.min, Math.min(q.max, round((v / lo.max) * q.max, 1)));
-      filled.add(q);
-    }
+    const asBands = (l) => l.map((p) => ({ hz: hz(p.n), max: p.max }));
+    fitCurve(asBands(bandsS), bandsS.map((p) => params[p.i]), asBands(bandsD)).forEach((v, k) => { out[bandsD[k].i] = v; filled.add(bandsD[k]); });
     bandsS.forEach((p) => used.add(p));
-    changes.push(`${bandsS.length} EQ bands blended into ${bandsD.length}; check the curve by ear`);
+    changes.push(`${bandsS.length} EQ bands fitted to ${bandsD.length}; check the curve by ear`);
+    const f = bandsD.map((p) => hz(p.n)), outside = bandsS.filter((p) => params[p.i] && (hz(p.n) < Math.min(...f) / 2 || hz(p.n) > Math.max(...f) * 2));
+    if (outside.length) changes.push(`Outside the new EQ’s range: ${outside.map((p) => `${p.n} ${show(p, params[p.i])}`).join(', ')}`);
   }
   for (const p of src) {
     if (used.has(p)) continue;
