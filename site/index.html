@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Convert patches between the Valeton GP-5 and GP-200, and see exactly what changed.">
+<title>GP-5 ↔ GP-200 patch converter</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231d3557'/%3E%3Cpath d='M3 6h8l-2-2m4 6H5l2 2' stroke='%23fff' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <h1>GP-5 <span aria-label="to and from">↔</span> GP-200 patch converter</h1>
+  <p>Drop in a patch from one pedal and download it for the other. Your files stay on this computer.</p>
+</header>
+<main>
+  <label class="drop" id="drop">
+    <input type="file" id="file" accept=".prst">
+    <strong>Choose a .prst patch</strong>
+    <span>or drop it here. The pedal is detected for you.</span>
+  </label>
+  <p class="example">No patch at hand? <button type="button" class="link" id="example">Try an example</button></p>
+  <p class="error" id="error" role="alert" hidden></p>
+  <div id="result" hidden></div>
+  <noscript><p class="error">This converter runs in your browser and needs JavaScript.</p></noscript>
+</main>
+<footer class="foot">
+  <p>Keep a backup of any patch you overwrite. Matches are based on the gear each effect models, so check the result by ear.</p>
+  <p>Independent project, not affiliated with or endorsed by Valeton. Product names belong to their owners.</p>
+  <p>Version 0.1 by Johannes de Beer. Free software under GPL-3.0: <a href="https://github.com/jadebeer/gp5-gp200-patch-converter">source code and problem reports</a>.</p>
+  <p>Built on facts and sample patches shared by <a href="https://github.com/mikeliddle/PRSTDecoder">PRSTDecoder</a>, <a href="https://github.com/grzmol/VLTN-Tone-Studio">VLTN Tone Studio</a>, <a href="https://github.com/drewmerc302/valeton-gp50">valeton-gp50</a>, <a href="https://github.com/phash/gp200editor">gp200editor</a>, <a href="https://github.com/kabir0st/gp200-studio">GP200 Studio</a> and <a href="https://github.com/OpenGP5/Launchpad">OpenGP5 Launchpad</a>.</p>
+</footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

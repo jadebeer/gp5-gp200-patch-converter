@@ -1,0 +1,11 @@
+.DS_Store
+node_modules/
+.claude/
+# Valeton's own downloads must never be published here
+*.zip
+*.pkg
+*.dmg
+*.bin
+*.pdf
+# Patches: personal or made by others
+*.prst
