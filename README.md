@@ -55,6 +55,8 @@ This tool builds on what others worked out and shared. These projects were studi
 | [GP200 Studio](https://github.com/kabir0st/gp200-studio) | Kabir S. Tamari | GPL-3.0 |
 | [Launchpad](https://github.com/OpenGP5/Launchpad) | the OpenGP5 contributors | MIT |
 
+The way each release gets its own file addresses, so browsers never mix versions, follows [Don Parker](https://github.com/donpark2000)'s [GP-200 & GP-50 Patch Manager](https://github.com/donpark2000/GP-200-GP-50-Patch-Manager) (GPL-3.0).
+
 Effect names, IDs, knob ranges and defaults come from the effect lists in Valeton's own GP-200 editor and Valeton Suite. Product names belong to their owners.
 
 **Have a GP-50?** Don Parker's [GP-200 & GP-50 Patch Manager](https://github.com/donpark2000/GP-200-GP-50-Patch-Manager) backs up, restores and converts patches between those two pedals over USB.
